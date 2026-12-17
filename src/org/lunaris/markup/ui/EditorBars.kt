@@ -114,6 +114,7 @@ fun ToolBar(editor: EditorState, modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Tool.entries.forEach { tool ->
+                if (tool == Tool.None) return@forEach
                 ToolItem(
                     icon = tool.icon,
                     label = tool.label,

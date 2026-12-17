@@ -46,7 +46,7 @@ class EditorState(val image: LoadedImage) {
     var document by mutableStateOf(original)
         private set
 
-    var tool by mutableStateOf(Tool.Crop)
+    var tool by mutableStateOf(Tool.None)
         private set
 
     var showColors by mutableStateOf(false)

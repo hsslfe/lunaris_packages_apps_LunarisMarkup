@@ -107,6 +107,7 @@ class CanvasGestures(
 
     private fun startDrag(position: Offset): DragGesture? =
         when (editor.tool) {
+            Tool.None -> null
             Tool.Crop -> startCrop(position)
             Tool.Text -> LabelGesture(position)
             Tool.Shape -> ShapeGesture(position)

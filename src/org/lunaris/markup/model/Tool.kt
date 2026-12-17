@@ -17,7 +17,8 @@ enum class Tool(
     val defaultSize: Float,
     val defaultColor: Int?,
 ) {
-    // Declaration order is the toolbar order.
+    // Initial viewing state. Only the editing tools below appear in the toolbar.
+    None(0, 0, 0f, 0f, 0f, null),
     Crop(R.string.tool_crop, R.drawable.ic_crop, 0f, 0f, 0f, null),
     Text(R.string.tool_text, R.drawable.ic_text, 0.03f, 0.28f, 0.2f, 0xFFF23B50.toInt()),
     Pen(R.string.tool_pen, R.drawable.ic_pen, 0.004f, 0.06f, 0.22f, 0xFFF23B50.toInt()),

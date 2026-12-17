@@ -105,6 +105,7 @@ fun ToolPanel(
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
+    if (editor.tool == Tool.None) return
     val page = PanelPage(editor.tool, editor.showColors)
     AnimatedContent(
         targetState = page,
