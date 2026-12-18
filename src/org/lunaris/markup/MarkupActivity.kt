@@ -10,6 +10,8 @@ import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
 import android.transition.ChangeBounds
+import android.transition.Transition
+import android.transition.TransitionListenerAdapter
 import android.widget.Toast
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -41,8 +43,7 @@ class MarkupActivity : ComponentActivity() {
         }
     }
 
-    override fun onEnterAnimationComplete() {
-        super.onEnterAnimationComplete()
+    private fun finishEntry() {
         window.decorView.removeCallbacks(releaseEntry)
         entering = false
     }
@@ -66,6 +67,10 @@ class MarkupActivity : ComponentActivity() {
             entering = true
             window.sharedElementEnterTransition = ChangeBounds().apply {
                 duration = 320L
+                addListener(object : TransitionListenerAdapter() {
+                    override fun onTransitionEnd(transition: Transition) = finishEntry()
+                    override fun onTransitionCancel(transition: Transition) = finishEntry()
+                })
                 interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
             }
             postponeEnterTransition()
