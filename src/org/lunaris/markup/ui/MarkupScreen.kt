@@ -71,7 +71,15 @@ private sealed interface TextRequest {
 fun MarkupScreen(viewModel: MarkupViewModel, onClose: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         when (val stage = viewModel.stage) {
-            Stage.Loading -> Progress(R.string.loading)
+            Stage.Loading -> {
+                // Avoid flashing a spinner for a local image decoded within the opening motion.
+                var showProgress by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    kotlinx.coroutines.delay(180)
+                    showProgress = true
+                }
+                if (showProgress) Progress(R.string.loading)
+            }
             Stage.Failed -> LoadFailure(onClose)
             is Stage.Editing -> Editor(viewModel, stage.editor, onClose)
         }
