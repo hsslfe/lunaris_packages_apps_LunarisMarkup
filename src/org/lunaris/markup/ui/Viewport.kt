@@ -107,8 +107,10 @@ class ViewportState(private val padding: Float) {
     }
 }
 
+internal val ViewportPadding = 24.dp
+
 @Composable
 fun rememberViewportState(): ViewportState {
-    val padding = with(LocalDensity.current) { 24.dp.toPx() }
+    val padding = with(LocalDensity.current) { ViewportPadding.toPx() }
     return remember(padding) { ViewportState(padding) }
 }

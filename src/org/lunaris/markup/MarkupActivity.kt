@@ -9,7 +9,13 @@ import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
+import android.transition.ChangeBounds
 import android.widget.Toast
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -24,7 +30,27 @@ import org.lunaris.markup.data.SharedImage
 import org.lunaris.markup.ui.MarkupScreen
 import org.lunaris.markup.ui.MarkupTheme
 
+internal val LocalScreenshotEntry = staticCompositionLocalOf<MarkupActivity?> { null }
+
 class MarkupActivity : ComponentActivity() {
+    private var entering by mutableStateOf(false)
+    private val releaseEntry = Runnable {
+        if (entering) {
+            entering = false
+            startPostponedEnterTransition()
+        }
+    }
+
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        window.decorView.removeCallbacks(releaseEntry)
+        entering = false
+    }
+
+    override fun onDestroy() {
+        window.decorView.removeCallbacks(releaseEntry)
+        super.onDestroy()
+    }
 
     private val viewModel: MarkupViewModel by viewModels()
 
@@ -36,8 +62,22 @@ class MarkupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null && intent.getStringExtra("edit_source") == "screenshot") {
+            entering = true
+            window.sharedElementEnterTransition = ChangeBounds().apply {
+                duration = 320L
+                interpolator = android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f)
+            }
+            postponeEnterTransition()
+            // A failed decode or a launch without shared elements must never block editing.
+            window.decorView.postDelayed(releaseEntry, 1200L)
+        }
         viewModel.open(intent.data)
-        setContent { MarkupTheme { MarkupScreen(viewModel, onClose = ::finish) } }
+        setContent {
+            CompositionLocalProvider(LocalScreenshotEntry provides if (entering) this else null) {
+                MarkupTheme { MarkupScreen(viewModel, onClose = ::finish) }
+            }
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.events.collect(::handle) }
         }
