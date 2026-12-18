@@ -8,13 +8,6 @@
 package org.lunaris.markup.ui
 
 import android.graphics.RectF
-import android.view.View
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.doOnPreDraw
-import org.lunaris.markup.LocalScreenshotEntry
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -77,38 +70,6 @@ fun EditorCanvas(
     onEditLabel: (Label) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val entry = LocalScreenshotEntry.current
-    if (entry != null) {
-        // SystemUI supplies a View shared element. Match the resting canvas fit, then
-        // hand the same decoded image to Compose once the window transition finishes.
-        val image = editor.image
-        Box(modifier.padding(ViewportPadding), contentAlignment = Alignment.Center) {
-            AndroidView(
-                modifier = Modifier.aspectRatio(image.width.toFloat() / image.height),
-                factory = { context ->
-                    object : View(context) {
-                        init {
-                            transitionName = "screenshot_preview_image"
-                            doOnPreDraw { entry.startPostponedEnterTransition() }
-                        }
-
-                        override fun onDraw(canvas: android.graphics.Canvas) {
-                            val checkpoint = canvas.save()
-                            val radius = ImageCorner.value * resources.displayMetrics.density
-                            canvas.clipPath(android.graphics.Path().apply {
-                                addRoundRect(0f, 0f, width.toFloat(), height.toFloat(),
-                                    radius, radius, android.graphics.Path.Direction.CW)
-                            })
-                            canvas.scale(width.toFloat() / image.width, height.toFloat() / image.height)
-                            image.draw(canvas)
-                            canvas.restoreToCount(checkpoint)
-                        }
-                    }
-                },
-            )
-        }
-        return
-    }
     val view = LocalView.current
     val viewport = rememberViewportState()
     val renderer = remember(editor) { ElementRenderer(editor.image) }

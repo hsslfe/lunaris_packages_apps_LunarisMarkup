@@ -3,7 +3,6 @@
      SPDX-License-Identifier: Apache-2.0 -->
 <resources>
     <style name="Theme.Markup" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
     </style>
